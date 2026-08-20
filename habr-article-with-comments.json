@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "0.1.0",
+  "name": "Хабр — статья + комментарии",
+  "behavior": "create",
+  "noteNameFormat": "{{selector:h1|safe_name}}",
+  "path": "Clippings/Habr",
+  "noteContentFormat": "> [!info] Источник\n> **[{{selector:h1}}]({{url}})**\n> {{selector:.tm-user-info.author .tm-user-info__username}} · {{selector:.tm-article-datetime-published time?datetime|date:\"DD.MM.YYYY HH:mm\"}}\n\n## 📄 Статья\n\n{{selectorHtml:#post-content-body|markdown|replace:\"](//\":\"](https://\",\"](/\":\"](https://habr.com/\"}}\n{% if highlights %}\n\n## ✍️ Мои выделения и заметки\n\n{% for h in highlights %}\n#### Выделение {{loop.index}}\n\n{{h.text|blockquote}}\n{% if h.notes %}\n\n**Мой комментарий:** {{h.notes|join:\" · \"}}\n{% endif %}\n{% endfor %}\n{% endif %}\n{% if selectorHtml:.tm-comment__body-content %}\n\n## 💬 Комментарии ({{selector:.tm-comments-wrapper__comments-count}})\n\n{% set authors = selector:.tm-comment .tm-user-info__username %}{% set times = selector:.tm-comment-thread__comment-link time?title %}{% set links = selector:.tm-comment-thread__comment-link?href %}{% set scores = selector:.tm-comment-footer .tm-votes-lever__score-counter %}{% set levels = selector:div[data-comment-body]?class %}\n{% for body in selectorHtml:.tm-comment__body-content %}\n{% set lvl = levels[loop.index0]|replace:\"/^.*indent_l-/\":\"\" %}\n***\n\n{% if lvl != \"0\" %}↳ ур. {{lvl}} · {% endif %}**{{authors[loop.index0]}}** · {% if scores[loop.index0] %}рейтинг {{scores[loop.index0]}} · {% endif %}[{{times[loop.index0]}}]({{url}}{{links[loop.index0]}})\n\n{{body|markdown|replace:\"](//\":\"](https://\",\"](/\":\"](https://habr.com/\"}}\n{% endfor %}\n{% endif %}\n",
+  "properties": [
+    {
+      "name": "title",
+      "value": "{{selector:h1}}",
+      "type": "text"
+    },
+    {
+      "name": "source",
+      "value": "{{url}}",
+      "type": "text"
+    },
+    {
+      "name": "author",
+      "value": "{{selector:.tm-user-info.author .tm-user-info__username}}",
+      "type": "text"
+    },
+    {
+      "name": "published",
+      "value": "{{selector:.tm-article-datetime-published time?datetime|date:\"YYYY-MM-DD\"}}",
+      "type": "date"
+    },
+    {
+      "name": "created",
+      "value": "{{date|date:\"YYYY-MM-DD\"}}",
+      "type": "date"
+    },
+    {
+      "name": "topics",
+      "value": "{{selector:.tag-list .tm-separated-list__item}}",
+      "type": "multitext"
+    },
+    {
+      "name": "comments",
+      "value": "{{selector:.tm-comments-wrapper__comments-count}}",
+      "type": "number"
+    },
+    {
+      "name": "clipped_from",
+      "value": "habr",
+      "type": "text"
+    }
+  ],
+  "triggers": [
+    "/^https:\\/\\/habr\\.com\\/[a-z]{2}\\/(?:articles|news|post|(?:company|companies)\\/[^\\/]+\\/(?:articles|news|blog))\\/\\d+\\//"
+  ]
+}

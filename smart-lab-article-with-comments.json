@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "0.1.0",
+  "name": "smart-lab — статья + комментарии",
+  "behavior": "create",
+  "noteNameFormat": "{{selector:h1|safe_name}}",
+  "path": "Clippings/SmartLab",
+  "noteContentFormat": "> [!info] Источник\n> **[{{selector:h1}}]({{url}})**\n> {{selector:.topic > .action li.author a}} · {{selector:.topic > .action li.date}}\n\n## 📄 Статья\n\n{{selectorHtml:.topic > .content|markdown|replace:\"](//\":\"](https://\",\"](/\":\"](https://smart-lab.ru/\"}}\n{% if highlights %}\n\n## ✍️ Мои выделения и заметки\n\n{% for h in highlights %}\n#### Выделение {{loop.index}}\n\n{{h.text|blockquote}}\n{% if h.notes %}\n\n**Мой комментарий:** {{h.notes|join:\" · \"}}\n{% endif %}\n{% endfor %}\n{% endif %}\n{% if selectorHtml:.comment[id^=comment_id_] > .content > .text %}\n\n## 💬 Комментарии ({{selector:.comments_total}})\n\n{% set authors = selector:.comment[id^=comment_id_] .info .author a %}{% set times = selector:.comment[id^=comment_id_] .info li.date %}{% set anchors = selector:.comment[id^=comment_id_] > a[name]?name %}{% set scores = selector:.comment[id^=comment_id_] .voting .total a %}{% set classes = selector:.comment[id^=comment_id_]?class %}\n{% for body in selectorHtml:.comment[id^=comment_id_] > .content > .text %}\n{% set lvl = classes[loop.index0]|replace:\"/^comment comment_child.*$/\":\"child\" %}\n***\n\n{% if lvl == \"child\" %}↳ {% endif %}**{{authors[loop.index0]}}** · {% if scores[loop.index0] %}рейтинг {{scores[loop.index0]}} · {% endif %}[{{times[loop.index0]}}]({{url}}#{{anchors[loop.index0]}})\n\n{{body|markdown|replace:\"](//\":\"](https://\",\"](/\":\"](https://smart-lab.ru/\"}}\n{% endfor %}\n{% endif %}\n",
+  "properties": [
+    {
+      "name": "title",
+      "value": "{{selector:h1}}",
+      "type": "text"
+    },
+    {
+      "name": "source",
+      "value": "{{url}}",
+      "type": "text"
+    },
+    {
+      "name": "author",
+      "value": "{{selector:.topic > .action li.author a}}",
+      "type": "text"
+    },
+    {
+      "name": "published",
+      "value": "{{selector:.topic > .action li.date}}",
+      "type": "text"
+    },
+    {
+      "name": "created",
+      "value": "{{date|date:\"YYYY-MM-DD\"}}",
+      "type": "date"
+    },
+    {
+      "name": "topics",
+      "value": "{{selector:.tags li a}}",
+      "type": "multitext"
+    },
+    {
+      "name": "comments",
+      "value": "{{selector:.comments_total|replace:\"/[^0-9]/\":\"\"}}",
+      "type": "number"
+    },
+    {
+      "name": "clipped_from",
+      "value": "smart-lab",
+      "type": "text"
+    }
+  ],
+  "triggers": [
+    "/^https?:\\/\\/(?:www\\.|m\\.)?smart-lab\\.ru\\/blog\\/\\d+\\.php/"
+  ]
+}
